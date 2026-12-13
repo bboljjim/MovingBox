@@ -23,6 +23,7 @@ BG_PAT : 배경(벽) 표현 문자 */
 #define BOX_PAT "# "
 #define BG_PAT "@ "
 
+// 좌표 구조체
 typedef struct{
     int x;
     int y;
@@ -31,9 +32,10 @@ typedef struct{
 Cordinate origin;
 Cordinate diff;
 
+// 초기화 함수
 void init(){
-    // 커서 안보이게 설정하기
-    CONSOLE_CURSOR_INFO cursorInfo; // 커서 구조체
+    // 커서 안보이게 설정하기 using windows API
+    CONSOLE_CURSOR_INFO cursorInfo; // 커서 정보 구조체
     cursorInfo.bVisible = false; // 커서 시각화 여부
     cursorInfo.dwSize = 1; // 커서 사이즈 1~100
     SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &cursorInfo); // 커서 설정 적용
@@ -46,6 +48,7 @@ void init(){
     if(diff.x == 0 && diff.y == 0) diff.x = diff.y = 1;
 }
 
+// 배경(벽) 그리는 함수
 void drawBG(){
     for(int i = 0; i < BG_WIDTH; i++) printf(BG_PAT);
     printf("\n");
@@ -56,12 +59,9 @@ void drawBG(){
         printf("\n");
     }
     for(int i = 0; i < BG_WIDTH; i++) printf(BG_PAT);
-
-    // 커서 위치 (0, 0)으로 이동
-    COORD pos = { (SHORT)0, (SHORT)0 };
-    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
 }
 
+// 박스 그리는 함수
 void drawBox(){
     for(int i = 0; i < origin.y; i++) printf("\n");
     for(int i = 0; i < HEIGHT; i++){
@@ -73,9 +73,16 @@ void drawBox(){
     }
 }
 
+// 커서 위치 이동 함수 using windows API
+void moveCursor(int x, int y){
+    COORD pos = { (SHORT)x, (SHORT)y }; // 좌표 구조체 in windows API
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
+}
+
 void draw(){
     system("cls");
     drawBG();
+    moveCursor(0, 0);
     drawBox();
     Sleep(TIME_STEP);
 }
@@ -88,6 +95,7 @@ bool isCollisionY(){
     return !(1 < origin.y && (origin.y + HEIGHT) < BG_HEIGHT -1);
 }
 
+// 박스 위치 이동 함수
 void moveBox(){
     if(isCollisionX()) diff.x *= -1;
     if(isCollisionY()) diff.y *= -1;
@@ -95,11 +103,10 @@ void moveBox(){
     origin.y += diff.y;
 }
 
-int main(){
+void main(){
     init();
     while(true){
         draw();
         moveBox();
     }
-    return 0;
 }

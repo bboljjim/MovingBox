@@ -79,6 +79,7 @@ void moveCursor(int x, int y){
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
 }
 
+// 그리기 함수
 void draw(){
     system("cls");
     drawBG();

@@ -8,12 +8,20 @@
 WIDTH : 박스 가로 길이
 HEIGHT : 박스 세로 길이
 BG_WIDTH : 배경 가로 길이
-BG_HEIGHT : 배경 세로 길이
-*/
+BG_HEIGHT : 배경 세로 길이 */
 #define WIDTH 5
 #define HEIGHT 5
 #define BG_WIDTH 30
 #define BG_HEIGHT 20
+
+// 프레임 속도 설정
+#define TIME_STEP 100
+
+/* 표현 문자 설정
+BOX_PAT : 박스 표현 문자
+BG_PAT : 배경(벽) 표현 문자 */
+#define BOX_PAT "# "
+#define BG_PAT "@ "
 
 typedef struct{
     int x;
@@ -38,24 +46,46 @@ void init(){
     if(diff.x == 0 && diff.y == 0) diff.x = diff.y = 1;
 }
 
-void drawBox(){
-    system("cls");
-    for(int i = 0; i < origin.y; i++) printf("\n");
-    for(int i = 0; i < HEIGHT; i++){
-        for(int k = 0; k < origin.x; k++) printf("  ");
-        for(int j = 0; j < WIDTH; j++)
-            printf("# ");
+void drawBG(){
+    for(int i = 0; i < BG_WIDTH; i++) printf(BG_PAT);
+    printf("\n");
+    for(int i = 1; i < BG_HEIGHT-1; i++){
+        printf(BG_PAT);
+        for(int j = 1; j < BG_WIDTH-1; j++) printf("  ");
+        printf(BG_PAT);
         printf("\n");
     }
-    Sleep(100);
+    for(int i = 0; i < BG_WIDTH; i++) printf(BG_PAT);
+
+    // 커서 위치 (0, 0)으로 이동
+    COORD pos = { (SHORT)0, (SHORT)0 };
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
+}
+
+void drawBox(){
+    for(int i = 0; i < origin.y; i++) printf("\n");
+    for(int i = 0; i < HEIGHT; i++){
+        printf(BG_PAT);
+        for(int k = 1; k < origin.x; k++) printf("  ");
+        for(int j = 0; j < WIDTH; j++)
+            printf(BOX_PAT);
+        printf("\n");
+    }
+}
+
+void draw(){
+    system("cls");
+    drawBG();
+    drawBox();
+    Sleep(TIME_STEP);
 }
 
 bool isCollisionX(){
-    return !(0 < origin.x && (origin.x + WIDTH) < BG_WIDTH);
+    return !(1 < origin.x && (origin.x + WIDTH) < BG_WIDTH -1);
 }
 
 bool isCollisionY(){
-    return !(0 < origin.y && (origin.y + HEIGHT) < BG_HEIGHT);
+    return !(1 < origin.y && (origin.y + HEIGHT) < BG_HEIGHT -1);
 }
 
 void moveBox(){
@@ -68,7 +98,7 @@ void moveBox(){
 int main(){
     init();
     while(true){
-        drawBox();
+        draw();
         moveBox();
     }
     return 0;
